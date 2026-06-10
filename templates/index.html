@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Helix Product Finder</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <main class="container">
+        <section class="hero">
+            <p class="project-name">HELIX</p>
+            <h1>Find the right product before you buy.</h1>
+            <p class="hero-description">
+                Get AI-powered product insights, specifications, ratings, pros, cons,
+                and alternative recommendations instantly.
+            </p>
+
+            <form class="search-form" method="POST" data-search-form>
+                <input
+                    type="text"
+                    name="product_name"
+                    placeholder="Search products..."
+                    value="{{ product_name }}"
+                    required
+                >
+                <button type="submit" data-search-button>Search</button>
+            </form>
+
+            <p class="loading-message" data-loading-message>Analyzing product...</p>
+        </section>
+
+        {% if result %}
+            {% if result.error %}
+                <section class="message error">
+                    <h2>Something went wrong</h2>
+                    <p>{{ result.error }}</p>
+                </section>
+            {% elif result.is_product == false %}
+                <section class="message error">
+                    <h2>Invalid Search</h2>
+                    <p>{{ result.message }}</p>
+                </section>
+            {% else %}
+                <section class="result" data-results>
+                    <div class="result-header">
+                        <div>
+                            <p class="section-label">Product Analysis</p>
+                            <h2>{{ result.product }}</h2>
+                        </div>
+                        <span class="rating">{{ result.rating }}</span>
+                    </div>
+
+                    <div class="card overview-card">
+                        <h3>Overview</h3>
+                        <p>{{ result.overview }}</p>
+                    </div>
+
+                    {% if result.specifications %}
+                        <div class="card">
+                            <h3>Specifications</h3>
+                            <ul class="simple-list">
+                                {% for specification in result.specifications %}
+                                    <li>{{ specification }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    {% endif %}
+
+                    <div class="two-column">
+                        <div class="card pros-card">
+                            <h3>Pros</h3>
+                            <ul>
+                                {% for pro in result.pros %}
+                                    <li>{{ pro }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+
+                        <div class="card cons-card">
+                            <h3>Cons</h3>
+                            <ul>
+                                {% for con in result.cons %}
+                                    <li>{{ con }}</li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+
+                    <div class="card best-card">
+                        <h3>Best For</h3>
+                        <p>{{ result.best_for }}</p>
+                    </div>
+
+                    {% if result.alternatives %}
+                        <div class="card">
+                            <h3>Alternatives</h3>
+                            <div class="alternatives">
+                                {% for alternative in result.alternatives %}
+                                    <span>{{ alternative }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                    {% endif %}
+                </section>
+            {% endif %}
+        {% endif %}
+    </main>
+
+    <footer>
+        <strong>HELIX</strong>
+        <p>Powered by Gemini AI</p>
+        <p>Built with Flask and Python</p>
+    </footer>
+
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
